@@ -44,7 +44,7 @@ const faqs = [
 ]
 
 function Logo({ inverse = false }: { inverse?: boolean }) {
-  return <img className={`logo ${inverse ? 'logo-inverse' : ''}`} src="/logo.png" alt="Webcraft" />
+  return <img className={`logo ${inverse ? 'logo-inverse' : ''}`} src={`${import.meta.env.BASE_URL}logo.png`} alt="Webcraft" />
 }
 
 function Header({ navigate }: { navigate: (path: string) => void }) {
@@ -125,7 +125,7 @@ function Portfolio() {
       <div className="portfolio-grid">
         {demos.map(([title, image, url], i) => (
           <article className="portfolio-card" key={title}>
-            <a className="preview" href={url} target="_blank" rel="noreferrer"><img src={`/previews/${image}`} alt={`${title} preview`} /><span>0{i + 1}</span></a>
+            <a className="preview" href={url} target="_blank" rel="noreferrer"><img src={`${import.meta.env.BASE_URL}previews/${image}`} alt={`${title} preview`} /><span>0{i + 1}</span></a>
             <div className="portfolio-meta"><div><h3>{title}</h3><p>Website demonstration</p></div><a className="text-link" href={url} target="_blank" rel="noreferrer">View Live Website <ArrowRight size={16} /></a></div>
           </article>
         ))}
@@ -262,16 +262,22 @@ function Legal({ kind }: { kind: 'privacy'|'terms' }) {
 }
 
 export default function App() {
-  const [path, setPath] = useState(window.location.pathname)
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const getPath = () => {
+    const pathname = window.location.pathname
+    return basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) || '/' : pathname
+  }
+  const [path, setPath] = useState(getPath)
   const navigate = (target: string) => {
     const [pathname, hash] = target.split('#')
-    window.history.pushState({}, '', target)
+    const route = pathname === '/' ? `${basePath}/` : `${basePath}${pathname}`
+    window.history.pushState({}, '', `${route}${hash ? `#${hash}` : ''}`)
     setPath(pathname || '/')
     if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 30)
     else window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   useEffect(() => {
-    const handler = () => setPath(window.location.pathname)
+    const handler = () => setPath(getPath())
     window.addEventListener('popstate', handler)
     return () => window.removeEventListener('popstate', handler)
   }, [])
